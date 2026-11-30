@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon0.png" width="160" alt="XPLORER +"></p>
+
 # XPLORER +
 
 Explorateur de fichiers pour PS5 jailbreakée, façon Explorateur Windows ou Finder Mac : tout le disque de la console, les clés USB, le stockage étendu, ton téléphone et ton PC, dans une seule fenêtre.

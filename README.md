@@ -4,8 +4,6 @@
 
 Explorateur de fichiers pour PS5 jailbreakée, façon Explorateur Windows ou Finder Mac : tout le disque de la console, les clés USB, le stockage étendu, ton téléphone et ton PC, dans une seule fenêtre.
 
-Par **cedsaill**.
-
 ![XPLORER +](captures/01-stockages-windows.png)
 
 ## Fonctions

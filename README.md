@@ -2,17 +2,29 @@
 
 # XPLORER +
 
-Explorateur de fichiers pour PS5 jailbreakée, façon Explorateur Windows ou Finder Mac : tout le disque de la console, les clés USB, le stockage étendu, ton téléphone et ton PC, dans une seule fenêtre.
+Explorateur de fichiers pour PS5 jailbreakée, façon Explorateur Windows ou Finder Mac : tout le disque de la console, les clés USB, le stockage étendu, ton téléphone Android et ton PC, dans une seule fenêtre.
 
 ![XPLORER +](captures/01-stockages-windows.png)
+
+## Copie directe entre tous tes appareils
+
+Le point fort d'XPLORER + : tout se copie **directement, dans tous les sens**, depuis la console, sans câble vers le PC et sans passer par une clé USB.
+
+| De ↓ / vers → | Console | Clé USB | Téléphone Android | PC Windows |
+|---|:---:|:---:|:---:|:---:|
+| **Console** | ✔ | ✔ | ✔ | ✔ |
+| **Clé USB** | ✔ | ✔ | ✔ | ✔ |
+| **Téléphone Android** | ✔ | ✔ | — | ✔ |
+| **PC Windows** | ✔ | ✔ | ✔ | — |
+
+Copier, couper-coller, « Copier vers… » et « Déplacer vers… » marchent partout, y compris sur plusieurs éléments cochés d'un coup.
 
 ## Fonctions
 
 - **Tout le disque de la console** en lecture et écriture, ainsi que Data, les clés et disques USB, le stockage étendu et le lecteur de disques.
 - **Copier, couper, coller, renommer, supprimer, nouveau dossier**, et la **sélection multiple** pour agir sur plusieurs éléments à la fois.
-- **Téléphone Android** branché en USB (« Transfert de fichiers ») : lecture et écriture.
+- **Téléphone Android** branché en USB (« Transfert de fichiers ») : lecture et écriture. **Android uniquement** : les iPhone ne sont pas pris en charge.
 - **Ton PC Windows** par le réseau de la maison : tous ses disques, voir [Accès au PC](#accès-au-pc).
-- Copie directe entre le **téléphone et le PC**.
 - **Fouille** du disque : par nom, par contenu, par octets, ou par type (programmes, PKG, jeux, images, archives, gros fichiers, doublons…).
 - **Analyse** d'un fichier : format, vue hexadécimale, chaînes, extraction.
 - Visionneuse d'images, lecteur audio, éditeur de texte, extraction d'archives.
@@ -51,9 +63,9 @@ Pour désinstaller : **OPTIONS → Désinstaller XPLORER +**.
 | R3 | Fouiller |
 | OPTIONS | Menu : infos système, périphériques USB, thème, quitter |
 
-## Téléphone
+## Téléphone (Android uniquement)
 
-Branche le téléphone en USB, déverrouille-le et choisis **« Transfert de fichiers »**. Sur Samsung, réponds **« Autoriser »**. Il apparaît tout seul dans la liste, à gauche.
+Branche le téléphone Android en USB, déverrouille-le et choisis **« Transfert de fichiers »**. Sur Samsung, réponds **« Autoriser »**. Il apparaît tout seul dans la liste, à gauche.
 
 ## Accès au PC
 

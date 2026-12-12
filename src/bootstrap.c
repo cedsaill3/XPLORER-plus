@@ -68,7 +68,11 @@
 /* application (dessinee par la carte graphique) : compilee dans build/app */
 #define GPU_ID        "LXPL00001"                    /* tuile « XPLORER + » */
 #define GPU_BUILD     "build/app"
-#define GPU_DIR       "/system_ex/app/" GPU_ID
+/* fichiers ranges dans /data/homebrew (effaces par une reinitialisation) ; /system_ex/app ne
+   recoit qu'un dossier vide, sur lequel ils sont montes a chaque demarrage */
+#define HB_DIR        "/data/homebrew"
+#define GPU_DIR       HB_DIR "/XPLORER+"
+#define GPU_MNT       "/system_ex/app/" GPU_ID
 INCBIN(gpu_eboot, GPU_BUILD "/eboot.bin")
 INCBIN(gpu_libc, GPU_BUILD "/sce_module/libc.prx")
 INCBIN(gpu_param, GPU_BUILD "/sce_sys/param.json")
@@ -309,7 +313,44 @@ static int xp_delete(const char *p);
 static int gpu_installed;
 #define GPU_ICON xpl_icon
 #define GPU_ICON_END xpl_icon_end
+static int gpu_mounted(void) {
+  struct statfs sf;
+  return !statfs(GPU_MNT, &sf) && !strcmp(sf.f_fstypename, "nullfs");
+}
+
+/* point de montage vide dans /system_ex : les anciennes versions y copiaient l'appli, retiree ici */
+static int gpu_mountpoint(void) {
+  struct stat st;
+  if (gpu_mounted()) return 0;
+  int old = !stat(GPU_MNT "/eboot.bin", &st) || !stat(GPU_MNT "/sce_sys", &st);
+  if (!old && !stat(GPU_MNT, &st)) return 0;
+  if (remount_system_ex_rw()) { logf("interface GPU : /system_ex inaccessible (%d)", errno); return -1; }
+  if (old) {                                     /* refaite au prochain demarrage si /system_ex reste en lecture seule */
+    xp_delete(GPU_MNT);
+    if (stat(GPU_MNT "/eboot.bin", &st)) logf("interface GPU : ancienne copie retiree de /system_ex");
+    else logf("interface GPU : ancienne copie non retiree (%d), nouvel essai au prochain demarrage", errno);
+  }
+  if (mkdir(GPU_MNT, 0755) && errno != EEXIST) { logf("interface GPU : point de montage impossible (%d)", errno); return -1; }
+  return 0;
+}
+
+static int gpu_mount(void) {
+  if (gpu_mounted()) return 0;
+#define IOV(s) { (void *)(s), (s) ? strlen(s) + 1 : 0 }
+  struct iovec iov[] = { IOV("fstype"), IOV("nullfs"), IOV("from"), IOV(GPU_DIR), IOV("fspath"), IOV(GPU_MNT) };
+#undef IOV
+  int e = nmount(iov, sizeof iov / sizeof iov[0], 0);
+  logf("interface GPU : %s monte sur %s (%d)", GPU_DIR, GPU_MNT, e ? errno : 0);
+  return e;
+}
+
 static int install_gpu_app(void) {
+  mkdir(HB_DIR, 0755);
+  if (mkdir(GPU_DIR, 0755) && errno != EEXIST) {
+    logf("interface GPU : %s impossible (%d)", GPU_DIR, errno);
+    return -1;
+  }
+  if (gpu_mountpoint() || gpu_mount()) return -1;
   /* empreinte de la version installee : on ne relit pas les 35 Mo a chaque ouverture */
   char stamp[96], cur[96] = "";
   snprintf(stamp, sizeof stamp, "%s %zu %zu %s %s", DX_VERSION, (size_t)(gpu_eboot_end - gpu_eboot),
@@ -322,15 +363,6 @@ static int install_gpu_app(void) {
       && app_registered(GPU_ID) != 0) {
     gpu_installed = 1;
     return 0;
-  }
-  {                                              /* il faut ecrire : /system_ex en ecriture au besoin */
-    struct statfs sx;
-    if ((!statfs("/system_ex", &sx) && (sx.f_flags & MNT_RDONLY)) || (mkdir(GPU_DIR, 0755) && errno != EEXIST)) {
-      if (remount_system_ex_rw() || (mkdir(GPU_DIR, 0755) && errno != EEXIST)) {
-        logf("interface GPU : /system_ex inaccessible en ecriture (%d)", errno);
-        return -1;
-      }
-    }
   }
   mkdir(GPU_DIR "/sce_module", 0755);
   mkdir(GPU_DIR "/sce_sys", 0755);
@@ -1098,8 +1130,12 @@ static void xp_run(const char *op, const char *src, const char *dst_dir) {
     sleep(2);
     xp_delete("/user/app/" GPU_ID);
     xp_delete("/user/appmeta/" GPU_ID);
-    remount_system_ex_rw();
-    xp_delete(GPU_DIR);
+    if (gpu_mounted()) logf("desinstallation : demontage (%d)", unmount(GPU_MNT, MNT_FORCE) ? errno : 0);
+    if (!gpu_mounted()) {
+      remount_system_ex_rw();
+      xp_delete(GPU_MNT);
+      xp_delete(GPU_DIR);
+    }
     logf("desinstallation : inscription retiree des bases (%d lignes)", unregister_app(GPU_ID));
     {                                             /* dossier de travail : tout, sauf les fichiers de l'utilisateur */
       DIR *dd = opendir(DATA_DIR);

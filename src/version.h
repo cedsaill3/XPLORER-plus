@@ -4,5 +4,5 @@
  */
 #pragma once
 
-#define DX_VERSION "1.0.0"
+#define DX_VERSION "1.0.1"
 #define DX_AUTHOR  "cedsaill"
